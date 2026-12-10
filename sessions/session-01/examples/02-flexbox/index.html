@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Flexbox – przegląd zachowań</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 24px;
+        font-family: system-ui, sans-serif;
+        background: #f5f5f5;
+        color: #222;
+        line-height: 1.5;
+      }
+
+      header {
+        max-width: 960px;
+        margin: 0 auto 24px;
+      }
+
+      main {
+        max-width: 960px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      section {
+        background: #fff;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 16px 20px;
+      }
+
+      h2 {
+        margin: 0 0 4px;
+        font-size: 20px;
+      }
+
+      h3 {
+        margin: 16px 0 4px;
+        font-size: 14px;
+        font-family: ui-monospace, monospace;
+        color: #555;
+      }
+
+      p {
+        margin: 4px 0 8px;
+      }
+
+      code,
+      pre {
+        font-family: ui-monospace, monospace;
+        font-size: 13px;
+      }
+
+      pre {
+        background: #1f2937;
+        color: #e5e7eb;
+        padding: 8px 12px;
+        border-radius: 6px;
+        margin: 8px 0;
+        overflow-x: auto;
+      }
+
+      /* Kontener demonstracyjny: przerywana ramka = granice kontenera flex */
+      .box {
+        display: flex;
+        border: 2px dashed #2563eb;
+        background: #eff6ff;
+        border-radius: 6px;
+        padding: 8px;
+        min-height: 60px;
+      }
+
+      /* Elementy (flex items) */
+      .item {
+        background: #2563eb;
+        color: #fff;
+        font-family: ui-monospace, monospace;
+        font-weight: bold;
+        padding: 8px 12px;
+        border-radius: 4px;
+      }
+
+      .item:nth-child(2) { background: #16a34a; }
+      .item:nth-child(3) { background: #ea580c; }
+      .item:nth-child(4) { background: #db2777; }
+      .item:nth-child(5) { background: #7c3aed; }
+      .item:nth-child(6) { background: #0891b2; }
+
+      .tall {
+        height: 140px;
+      }
+
+      .narrow {
+        width: 320px;
+      }
+
+      .grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+      }
+
+      .grid > div {
+        flex: 1 1 260px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Flexbox – przegląd zachowań</h1>
+      <p>
+        Flexbox to model układu w <strong>jednym wymiarze</strong>: elementy układają się w rzędzie albo w kolumnie.
+        Włączamy go na <strong>rodzicu</strong> (<code>display: flex</code>), a jego bezpośrednie dzieci stają się
+        <em>flex items</em>.
+      </p>
+      <p>
+        Dwie osie: <strong>główna</strong> (main axis) – w kierunku <code>flex-direction</code>, i
+        <strong>poprzeczna</strong> (cross axis) – prostopadła do niej. <code>justify-content</code> działa wzdłuż osi
+        głównej, <code>align-items</code> wzdłuż poprzecznej.
+      </p>
+      <p>Przerywana niebieska ramka w przykładach to granice kontenera flex.</p>
+    </header>
+
+    <main>
+      <!-- 1. display: flex -->
+      <section>
+        <h2>1. <code>display: flex</code> – punkt startowy</h2>
+        <p>
+          Bez flexa elementy blokowe układają się jeden pod drugim. Po włączeniu flexa stają obok siebie w rzędzie,
+          a ich szerokość wynika z treści.
+        </p>
+        <div class="grid">
+          <div>
+            <h3>display: block (domyślnie)</h3>
+            <div class="box" style="display: block">
+              <div class="item">A</div>
+              <div class="item">B</div>
+              <div class="item">C</div>
+            </div>
+          </div>
+          <div>
+            <h3>display: flex</h3>
+            <div class="box">
+              <div class="item">A</div>
+              <div class="item">B</div>
+              <div class="item">C</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. flex-direction -->
+      <section>
+        <h2>2. <code>flex-direction</code> – kierunek osi głównej</h2>
+        <p>
+          Ustala, czy elementy idą w rzędzie (<code>row</code>, domyślnie) czy w kolumnie (<code>column</code>).
+          Warianty <code>-reverse</code> odwracają kolejność wizualnie, ale nie w HTML – czytnik ekranu i Tab nadal
+          idą w kolejności z kodu.
+        </p>
+        <div class="grid">
+          <div>
+            <h3>row</h3>
+            <div class="box" style="flex-direction: row">
+              <div class="item">1</div>
+              <div class="item">2</div>
+              <div class="item">3</div>
+            </div>
+          </div>
+          <div>
+            <h3>row-reverse</h3>
+            <div class="box" style="flex-direction: row-reverse">
+              <div class="item">1</div>
+              <div class="item">2</div>
+              <div class="item">3</div>
+            </div>
+          </div>
+          <div>
+            <h3>column</h3>
+            <div class="box" style="flex-direction: column">
+              <div class="item">1</div>
+              <div class="item">2</div>
+              <div class="item">3</div>
+            </div>
+          </div>
+          <div>
+            <h3>column-reverse</h3>
+            <div class="box" style="flex-direction: column-reverse">
+              <div class="item">1</div>
+              <div class="item">2</div>
+              <div class="item">3</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. justify-content -->
+      <section>
+        <h2>3. <code>justify-content</code> – rozkład na osi głównej</h2>
+        <p>
+          Decyduje, co zrobić z wolnym miejscem w osi głównej (przy <code>row</code> – w poziomie). Najczęściej
+          używane: <code>space-between</code> (np. logo po lewej, menu po prawej) i <code>center</code>.
+        </p>
+
+        <h3>flex-start (domyślnie)</h3>
+        <div class="box" style="justify-content: flex-start">
+          <div class="item">A</div>
+          <div class="item">B</div>
+          <div class="item">C</div>
+        </div>
+
+        <h3>center</h3>
+        <div class="box" style="justify-content: center">
+          <div class="item">A</div>
+          <div class="item">B</div>
+          <div class="item">C</div>
+        </div>
+
+        <h3>flex-end</h3>
+        <div class="box" style="justify-content: flex-end">
+          <div class="item">A</div>
+          <div class="item">B</div>
+          <div class="item">C</div>
+        </div>
+
+        <h3>space-between – skrajne przy krawędziach, reszta równo pomiędzy</h3>
+        <div class="box" style="justify-content: space-between">
+          <div class="item">A</div>
+          <div class="item">B</div>
+          <div class="item">C</div>
+        </div>
+
+        <h3>space-around – każdy element ma równy margines z obu stron</h3>
+        <div class="box" style="justify-content: space-around">
+          <div class="item">A</div>
+          <div class="item">B</div>
+          <div class="item">C</div>
+        </div>
+
+        <h3>space-evenly – wszystkie odstępy (także przy krawędziach) równe</h3>
+        <div class="box" style="justify-content: space-evenly">
+          <div class="item">A</div>
+          <div class="item">B</div>
+          <div class="item">C</div>
+        </div>
+      </section>
+
+      <!-- 4. align-items -->
+      <section>
+        <h2>4. <code>align-items</code> – wyrównanie na osi poprzecznej</h2>
+        <p>
+          Przy <code>row</code> steruje położeniem w pionie. Domyślne <code>stretch</code> rozciąga elementy na całą
+          wysokość kontenera – dlatego kolumny we flexie mają „same z siebie” równą wysokość. Kontenery poniżej mają
+          wysokość 140px, a elementy różną ilość treści.
+        </p>
+        <div class="grid">
+          <div>
+            <h3>stretch (domyślnie)</h3>
+            <div class="box tall" style="align-items: stretch">
+              <div class="item">A</div>
+              <div class="item">B<br />B</div>
+              <div class="item">C</div>
+            </div>
+          </div>
+          <div>
+            <h3>flex-start</h3>
+            <div class="box tall" style="align-items: flex-start">
+              <div class="item">A</div>
+              <div class="item">B<br />B</div>
+              <div class="item">C</div>
+            </div>
+          </div>
+          <div>
+            <h3>center</h3>
+            <div class="box tall" style="align-items: center">
+              <div class="item">A</div>
+              <div class="item">B<br />B</div>
+              <div class="item">C</div>
+            </div>
+          </div>
+          <div>
+            <h3>flex-end</h3>
+            <div class="box tall" style="align-items: flex-end">
+              <div class="item">A</div>
+              <div class="item">B<br />B</div>
+              <div class="item">C</div>
+            </div>
+          </div>
+          <div>
+            <h3>baseline – wyrównanie do linii tekstu</h3>
+            <div class="box tall" style="align-items: baseline">
+              <div class="item" style="font-size: 12px">A</div>
+              <div class="item" style="font-size: 28px">B</div>
+              <div class="item" style="font-size: 18px">C</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Centrowanie -->
+      <section>
+        <h2>5. Centrowanie w obu osiach</h2>
+        <p>Klasyczny problem CSS rozwiązany dwiema linijkami.</p>
+        <pre>display: flex;
+justify-content: center;
+align-items: center;</pre>
+        <div class="box tall" style="justify-content: center; align-items: center">
+          <div class="item">Jestem na środku</div>
+        </div>
+      </section>
+
+      <!-- 6. gap -->
+      <section>
+        <h2>6. <code>gap</code> – odstępy między elementami</h2>
+        <p>
+          Odstęp tylko <em>pomiędzy</em> elementami, bez marginesu na krawędziach. Zastępuje sztuczki z
+          <code>margin</code> na dzieciach i <code>:last-child</code>.
+        </p>
+        <div class="grid">
+          <div>
+            <h3>bez gap</h3>
+            <div class="box">
+              <div class="item">A</div>
+              <div class="item">B</div>
+              <div class="item">C</div>
+            </div>
+          </div>
+          <div>
+            <h3>gap: 16px</h3>
+            <div class="box" style="gap: 16px">
+              <div class="item">A</div>
+              <div class="item">B</div>
+              <div class="item">C</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. flex-wrap -->
+      <section>
+        <h2>7. <code>flex-wrap</code> – zawijanie</h2>
+        <p>
+          Domyślnie (<code>nowrap</code>) flex upycha wszystko w jednej linii – elementy się ściskają albo wychodzą poza
+          kontener. Z <code>wrap</code> przechodzą do kolejnego wiersza. Kontenery poniżej mają 320px szerokości,
+          a każdy element 100px.
+        </p>
+        <div class="grid">
+          <div>
+            <h3>nowrap (domyślnie)</h3>
+            <div class="box narrow" style="gap: 8px">
+              <div class="item" style="width: 100px; flex-shrink: 0">1</div>
+              <div class="item" style="width: 100px; flex-shrink: 0">2</div>
+              <div class="item" style="width: 100px; flex-shrink: 0">3</div>
+              <div class="item" style="width: 100px; flex-shrink: 0">4</div>
+              <div class="item" style="width: 100px; flex-shrink: 0">5</div>
+            </div>
+            <p><small>Tu z <code>flex-shrink: 0</code>, żeby było widać, jak elementy wychodzą poza ramkę.</small></p>
+          </div>
+          <div>
+            <h3>wrap</h3>
+            <div class="box narrow" style="gap: 8px; flex-wrap: wrap">
+              <div class="item" style="width: 100px">1</div>
+              <div class="item" style="width: 100px">2</div>
+              <div class="item" style="width: 100px">3</div>
+              <div class="item" style="width: 100px">4</div>
+              <div class="item" style="width: 100px">5</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. flex-grow / flex: 1 -->
+      <section>
+        <h2>8. <code>flex-grow</code> i <code>flex: 1</code> – kto zabiera wolne miejsce</h2>
+        <p>
+          <code>flex-grow</code> mówi, w jakiej proporcji element dostaje <em>wolne</em> miejsce. Domyślnie 0 – nikt
+          nie rośnie. <code>flex: 1</code> to skrót, po którym elementy dzielą przestrzeń po równo.
+        </p>
+
+        <h3>B ma flex: 1 – zabiera całe wolne miejsce (np. pole wyszukiwania między logo a przyciskiem)</h3>
+        <div class="box" style="gap: 8px">
+          <div class="item">A</div>
+          <div class="item" style="flex: 1">B (flex: 1)</div>
+          <div class="item">C</div>
+        </div>
+
+        <h3>wszystkie flex: 1 – równe kolumny</h3>
+        <div class="box" style="gap: 8px">
+          <div class="item" style="flex: 1">A</div>
+          <div class="item" style="flex: 1">B</div>
+          <div class="item" style="flex: 1">C</div>
+        </div>
+
+        <h3>flex: 1 / 2 / 1 – proporcje 1 : 2 : 1</h3>
+        <div class="box" style="gap: 8px">
+          <div class="item" style="flex: 1">A (1)</div>
+          <div class="item" style="flex: 2">B (2)</div>
+          <div class="item" style="flex: 1">C (1)</div>
+        </div>
+      </section>
+
+      <!-- 9. flex-shrink / flex-basis -->
+      <section>
+        <h2>9. <code>flex-shrink</code> i <code>flex-basis</code></h2>
+        <p>
+          <code>flex-basis</code> to rozmiar wyjściowy elementu, zanim flex rozda albo zabierze miejsce.
+          <code>flex-shrink</code> mówi, jak bardzo element może się kurczyć, gdy miejsca brakuje (domyślnie 1, a 0
+          znaczy „nie kurcz mnie”). Każdy element poniżej ma <code>flex-basis: 200px</code> w kontenerze 320px.
+        </p>
+        <div class="grid">
+          <div>
+            <h3>wszystkie shrink: 1 (domyślnie) – kurczą się po równo</h3>
+            <div class="box narrow" style="gap: 8px">
+              <div class="item" style="flex-basis: 200px">A</div>
+              <div class="item" style="flex-basis: 200px">B</div>
+              <div class="item" style="flex-basis: 200px">C</div>
+            </div>
+          </div>
+          <div>
+            <h3>A ma shrink: 0 – trzyma 200px, reszta się ściska</h3>
+            <div class="box narrow" style="gap: 8px">
+              <div class="item" style="flex-basis: 200px; flex-shrink: 0">A (0)</div>
+              <div class="item" style="flex-basis: 200px">B</div>
+              <div class="item" style="flex-basis: 200px">C</div>
+            </div>
+          </div>
+        </div>
+        <p>
+          Skrót <code>flex: &lt;grow&gt; &lt;shrink&gt; &lt;basis&gt;</code>, np. <code>flex: 1 1 200px</code> =
+          „zacznij od 200px, rośnij i kurcz się w razie potrzeby”. W połączeniu z <code>flex-wrap: wrap</code> to
+          prosty responsywny układ kafelków bez media queries (tak jest zrobiona ta strona).
+        </p>
+      </section>
+
+      <!-- 10. align-self, margin auto, order -->
+      <section>
+        <h2>10. Pojedynczy element: <code>align-self</code>, <code>margin-left: auto</code>, <code>order</code></h2>
+        <p>Właściwości ustawiane na dziecku, a nie na kontenerze.</p>
+
+        <h3>align-self – jeden element wyrównany inaczej niż reszta</h3>
+        <div class="box tall" style="align-items: flex-start; gap: 8px">
+          <div class="item">A</div>
+          <div class="item" style="align-self: center">B (center)</div>
+          <div class="item" style="align-self: flex-end">C (flex-end)</div>
+        </div>
+
+        <h3>margin-left: auto – odpycha element (i kolejne) na prawo</h3>
+        <p>Typowy pasek nawigacji: logo i linki po lewej, przycisk „Wyloguj” po prawej.</p>
+        <div class="box" style="gap: 8px; align-items: center">
+          <div class="item">Logo</div>
+          <div class="item">Link</div>
+          <div class="item">Link</div>
+          <div class="item" style="margin-left: auto">Wyloguj</div>
+        </div>
+
+        <h3>order – zmiana kolejności wizualnej</h3>
+        <p>
+          W HTML kolejność to A, B, C; C ma <code>order: -1</code>. Uwaga: tak jak przy <code>-reverse</code>, zmienia
+          się tylko wygląd, a nie kolejność dla klawiatury i czytników ekranu – używać z umiarem.
+        </p>
+        <div class="box" style="gap: 8px">
+          <div class="item">A</div>
+          <div class="item">B</div>
+          <div class="item" style="order: -1">C (order: -1)</div>
+        </div>
+      </section>
+
+      <!-- 11. Ściąga -->
+      <section>
+        <h2>Ściąga</h2>
+        <h3>Na kontenerze (rodzicu)</h3>
+        <pre>display: flex;
+flex-direction: row | column;          /* oś główna */
+justify-content: flex-start | center | flex-end | space-between | ...;  /* oś główna */
+align-items: stretch | flex-start | center | flex-end | baseline;       /* oś poprzeczna */
+flex-wrap: nowrap | wrap;
+gap: 16px;</pre>
+        <h3>Na elemencie (dziecku)</h3>
+        <pre>flex: 1;                /* = flex-grow: 1; flex-shrink: 1; flex-basis: 0% */
+flex: 1 1 200px;        /* grow shrink basis */
+flex-shrink: 0;         /* nie kurcz mnie */
+align-self: center;     /* nadpisuje align-items dla tego elementu */
+margin-left: auto;      /* odepchnij na prawo */
+order: -1;              /* tylko wizualnie! */</pre>
+      </section>
+    </main>
+  </body>
+</html>

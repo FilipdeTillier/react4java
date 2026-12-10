@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Semantyczny HTML – szkielet strony</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 16px;
+        font-family: system-ui, sans-serif;
+        background: #f5f5f5;
+        color: #222;
+      }
+
+      /* Wspólny wygląd każdego bloku: ramka + podpis znacznika */
+      header,
+      nav,
+      main,
+      section,
+      article,
+      aside,
+      footer,
+      form {
+        border: 3px solid;
+        border-radius: 6px;
+        padding: 12px;
+        margin: 8px 0;
+      }
+
+      .tag {
+        display: inline-block;
+        font-family: ui-monospace, monospace;
+        font-weight: bold;
+        font-size: 14px;
+        padding: 2px 6px;
+        border-radius: 4px;
+        color: #fff;
+        margin-bottom: 6px;
+      }
+
+      /* Kolory per znacznik */
+      header { border-color: #2563eb; background: #dbeafe; }
+      header > .tag { background: #2563eb; }
+
+      nav { border-color: #7c3aed; background: #ede9fe; }
+      nav > .tag { background: #7c3aed; }
+
+      main { border-color: #16a34a; background: #dcfce7; }
+      main > .tag { background: #16a34a; }
+
+      section { border-color: #ea580c; background: #ffedd5; }
+      section > .tag { background: #ea580c; }
+
+      article { border-color: #db2777; background: #fce7f3; }
+      article > .tag { background: #db2777; }
+
+      aside { border-color: #0891b2; background: #cffafe; }
+      aside > .tag { background: #0891b2; }
+
+      footer { border-color: #4b5563; background: #e5e7eb; }
+      footer > .tag { background: #4b5563; }
+
+      form { border-color: #ca8a04; background: #fef9c3; }
+      form > .tag { background: #ca8a04; }
+
+      /* Układ: nav w poziomie, main + aside obok siebie (Flexbox) */
+      nav ul {
+        display: flex;
+        gap: 16px;
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      .content {
+        display: flex;
+        gap: 16px;
+        align-items: flex-start;
+      }
+
+      .content > main {
+        flex: 1;
+      }
+
+      .content > aside {
+        width: 260px;
+      }
+
+      .articles {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .articles > article {
+        flex: 1 1 200px;
+      }
+
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        max-width: 320px;
+      }
+
+      /* Na wąskim ekranie aside spada pod main */
+      @media (max-width: 700px) {
+        .content {
+          flex-direction: column;
+        }
+        .content > aside {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span class="tag">&lt;header&gt;</span>
+      <h1>&lt;h1&gt; Nazwa aplikacji</h1>
+      <p>Nagłówek strony: logo, tytuł, ewentualnie użytkownik i wylogowanie.</p>
+
+      <nav aria-label="Główna nawigacja">
+        <span class="tag">&lt;nav&gt;</span>
+        <ul>
+          <li><a href="#">Dashboard</a></li>
+          <li><a href="#">Zadania</a></li>
+          <li><a href="#">Ustawienia</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <div class="content">
+      <main>
+        <span class="tag">&lt;main&gt;</span>
+        <p>Główna treść strony – tylko jeden <code>&lt;main&gt;</code> na stronę.</p>
+
+        <section>
+          <span class="tag">&lt;section&gt;</span>
+          <h2>&lt;h2&gt; Sekcja: ostatnie zadania</h2>
+          <p>Tematyczny fragment strony, zwykle z własnym nagłówkiem.</p>
+
+          <div class="articles">
+            <article>
+              <span class="tag">&lt;article&gt;</span>
+              <h3>&lt;h3&gt; Zadanie #1</h3>
+              <p>Samodzielna treść, która ma sens wyjęta z kontekstu (post, karta zadania, komentarz).</p>
+              <button type="button">&lt;button&gt; Otwórz</button>
+            </article>
+
+            <article>
+              <span class="tag">&lt;article&gt;</span>
+              <h3>&lt;h3&gt; Zadanie #2</h3>
+              <p>Kolejna niezależna pozycja listy.</p>
+              <button type="button">&lt;button&gt; Otwórz</button>
+            </article>
+          </div>
+        </section>
+
+        <section>
+          <span class="tag">&lt;section&gt;</span>
+          <h2>&lt;h2&gt; Sekcja: nowe zadanie</h2>
+
+          <form>
+            <span class="tag">&lt;form&gt;</span>
+            <label for="title">&lt;label&gt; Tytuł zadania</label>
+            <input id="title" name="title" type="text" placeholder="&lt;input&gt;" />
+            <button type="submit">&lt;button type="submit"&gt; Dodaj</button>
+          </form>
+        </section>
+
+      </main>
+
+      <aside>
+        <span class="tag">&lt;aside&gt;</span>
+        <h2>&lt;h2&gt; Panel boczny</h2>
+        <p>Treść poboczna: filtry, podpowiedzi, statystyki. Strona ma sens także bez niej.</p>
+      </aside>
+    </div>
+
+    <footer>
+      <span class="tag">&lt;footer&gt;</span>
+      <p>Stopka: prawa autorskie, linki pomocnicze, kontakt.</p>
+    </footer>
+  </body>
+</html>

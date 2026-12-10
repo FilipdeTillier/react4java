@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>npm – menedżer pakietów dla JavaScriptu</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 24px;
+        font-family: system-ui, sans-serif;
+        background: #f5f5f5;
+        color: #222;
+        line-height: 1.6;
+      }
+
+      header,
+      main {
+        max-width: 900px;
+        margin: 0 auto;
+      }
+
+      header {
+        margin-bottom: 24px;
+      }
+
+      nav ol {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 16px;
+        padding-left: 20px;
+      }
+
+      main {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      section {
+        background: #fff;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 16px 24px;
+      }
+
+      h2 {
+        margin: 0 0 8px;
+        font-size: 22px;
+      }
+
+      h3 {
+        margin: 20px 0 6px;
+        font-size: 17px;
+      }
+
+      code,
+      pre {
+        font-family: ui-monospace, monospace;
+        font-size: 13.5px;
+      }
+
+      :not(pre) > code {
+        background: #eef2f7;
+        padding: 1px 5px;
+        border-radius: 4px;
+      }
+
+      pre {
+        background: #1f2937;
+        color: #e5e7eb;
+        padding: 12px 16px;
+        border-radius: 6px;
+        overflow-x: auto;
+        line-height: 1.5;
+      }
+
+      .comment {
+        color: #9ca3af;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 8px 0;
+      }
+
+      th,
+      td {
+        text-align: left;
+        vertical-align: top;
+        padding: 6px 10px;
+        border-bottom: 1px solid #e5e7eb;
+      }
+
+      th {
+        background: #f3f4f6;
+      }
+
+      td:first-child {
+        white-space: nowrap;
+      }
+
+      .note,
+      .warn {
+        border-left: 4px solid;
+        border-radius: 4px;
+        padding: 8px 12px;
+        margin: 12px 0;
+      }
+
+      .note {
+        border-color: #2563eb;
+        background: #eff6ff;
+      }
+
+      .warn {
+        border-color: #ea580c;
+        background: #fff7ed;
+      }
+
+      /* Schemat: CLI ↔ rejestr ↔ projekt */
+      .diagram {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        margin: 16px 0;
+      }
+
+      .diagram > div {
+        border: 2px solid #2563eb;
+        background: #eff6ff;
+        border-radius: 6px;
+        padding: 8px 14px;
+        text-align: center;
+      }
+
+      .diagram > span {
+        font-size: 22px;
+        color: #555;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>npm – menedżer pakietów dla JavaScriptu</h1>
+      <p>
+        Krótki przewodnik dla osób z backendu: czym jest npm, co siedzi w <code>package.json</code> i jak na co dzień
+        pracować z projektem. Przykłady pochodzą z projektu startowego (<code>sessions/session-01/starter</code>).
+      </p>
+      <nav aria-label="Spis treści">
+        <ol>
+          <li><a href="#czym-jest">Czym jest npm</a></li>
+          <li><a href="#node-npm-npx">Node, npm, npx</a></li>
+          <li><a href="#package-json">package.json</a></li>
+          <li><a href="#wersje">Wersje (semver)</a></li>
+          <li><a href="#lock">package-lock.json</a></li>
+          <li><a href="#node-modules">node_modules</a></li>
+          <li><a href="#skrypty">Skrypty</a></li>
+          <li><a href="#komendy">Komendy</a></li>
+          <li><a href="#workflow">Praca na co dzień</a></li>
+          <li><a href="#problemy">Typowe problemy</a></li>
+        </ol>
+      </nav>
+    </header>
+
+    <main>
+      <!-- 1 -->
+      <section id="czym-jest">
+        <h2>1. Czym jest npm</h2>
+        <p>npm (Node Package Manager) to trzy rzeczy pod jedną nazwą:</p>
+        <ul>
+          <li><strong>rejestr</strong> – publiczne repozytorium pakietów (<code>registry.npmjs.org</code>), odpowiednik Maven Central czy PyPI,</li>
+          <li><strong>narzędzie CLI</strong> – komenda <code>npm</code>, instalowana razem z Node.js,</li>
+          <li><strong>format projektu</strong> – plik <code>package.json</code>, który opisuje projekt i jego zależności.</li>
+        </ul>
+
+        <div class="diagram" aria-hidden="true">
+          <div>registry.npmjs.org<br /><small>rejestr pakietów</small></div>
+          <span>⇄</span>
+          <div><code>npm</code> CLI<br /><small>pobiera, rozwiązuje wersje</small></div>
+          <span>→</span>
+          <div><code>node_modules/</code><br /><small>pakiety w projekcie</small></div>
+        </div>
+
+        <h3>Odpowiedniki z backendu</h3>
+        <table>
+          <thead>
+            <tr><th>Ekosystem</th><th>Menedżer</th><th>Plik projektu</th><th>Plik z dokładnymi wersjami</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>JavaScript</td><td>npm</td><td><code>package.json</code></td><td><code>package-lock.json</code></td></tr>
+            <tr><td>Java</td><td>Maven / Gradle</td><td><code>pom.xml</code> / <code>build.gradle</code></td><td>(Gradle: <code>gradle.lockfile</code>)</td></tr>
+            <tr><td>Python</td><td>pip / Poetry / uv</td><td><code>pyproject.toml</code></td><td><code>poetry.lock</code> / <code>uv.lock</code></td></tr>
+            <tr><td>PHP</td><td>Composer</td><td><code>composer.json</code></td><td><code>composer.lock</code></td></tr>
+            <tr><td>.NET</td><td>NuGet</td><td><code>*.csproj</code></td><td><code>packages.lock.json</code></td></tr>
+          </tbody>
+        </table>
+        <p>
+          Różnica względem Mavena: zależności nie lądują we wspólnym katalogu użytkownika (<code>~/.m2</code>), tylko
+          w folderze <code>node_modules</code> <strong>w każdym projekcie osobno</strong>. npm ma co prawda globalny
+          cache, ale z niego kopiuje pliki do projektu.
+        </p>
+      </section>
+
+      <!-- 2 -->
+      <section id="node-npm-npx">
+        <h2>2. Node.js, npm i npx</h2>
+        <table>
+          <tbody>
+            <tr><td><code>node</code></td><td>Środowisko uruchomieniowe JavaScriptu poza przeglądarką (silnik V8). Na nim działają narzędzia frontendowe: Vite, TypeScript, ESLint, testy.</td></tr>
+            <tr><td><code>npm</code></td><td>Menedżer pakietów, instalowany razem z Node.js.</td></tr>
+            <tr><td><code>npx</code></td><td>Uruchamia program z pakietu – z <code>node_modules/.bin</code> projektu albo pobiera go na chwilę, bez instalowania.</td></tr>
+          </tbody>
+        </table>
+        <pre><span class="comment"># sprawdzenie wersji</span>
+node -v     <span class="comment"># np. v22.20.0</span>
+npm -v      <span class="comment"># np. 11.x</span></pre>
+        <div class="note">
+          Ważne: kod Reacta działa w <strong>przeglądarce</strong>, nie w Node. Node jest potrzebny tylko do narzędzi
+          deweloperskich (serwer dev, build, testy). Po <code>npm run build</code> dostajemy zwykłe pliki
+          HTML/JS/CSS, które może serwować dowolny serwer.
+        </div>
+        <p>
+          Do zarządzania wersjami Node na jednym komputerze warto użyć <code>nvm</code>, <code>fnm</code> albo
+          <code>volta</code> – podobnie jak <code>sdkman</code> dla Javy czy <code>pyenv</code> dla Pythona.
+        </p>
+      </section>
+
+      <!-- 3 -->
+      <section id="package-json">
+        <h2>3. <code>package.json</code> – opis projektu</h2>
+        <p>Plik w katalogu głównym projektu. Tak wygląda (w skrócie) ten z projektu startowego:</p>
+        <pre>{
+  "name": "task-tracker",                 <span class="comment">// nazwa projektu</span>
+  "private": true,                        <span class="comment">// blokuje przypadkowe npm publish</span>
+  "version": "0.0.0",                     <span class="comment">// wersja projektu (semver)</span>
+  "type": "module",                       <span class="comment">// pliki .js to ES modules (import/export)</span>
+  "scripts": {                            <span class="comment">// komendy uruchamiane przez npm run</span>
+    "dev": "vite",
+    "build": "tsc -b &amp;&amp; vite build",
+    "test": "vitest run",
+    "lint": "eslint .",
+    "check": "npm run typecheck &amp;&amp; npm run lint &amp;&amp; npm run format:check &amp;&amp; npm test"
+  },
+  "dependencies": {                       <span class="comment">// potrzebne aplikacji w działaniu</span>
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^7.18.7"
+  },
+  "devDependencies": {                    <span class="comment">// tylko do developmentu: build, testy, lint</span>
+    "typescript": "~5.9",
+    "vite": "^7.1.7",
+    "vitest": "^3.2.7",
+    "eslint": "^9.36.0",
+    "prettier": "^3.10.2"
+  },
+  "engines": {                            <span class="comment">// wymagana wersja Node</span>
+    "node": "&gt;=22.12"
+  }
+}</pre>
+        <p class="note">
+          Prawdziwy JSON nie pozwala na komentarze – powyżej są tylko dla opisu. Plik ma też dodatkowe klucze,
+          np. <code>"msw"</code>: biblioteki często trzymają tu swoją konfigurację.
+        </p>
+
+        <h3>Najważniejsze pola</h3>
+        <table>
+          <thead>
+            <tr><th>Pole</th><th>Do czego służy</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>name</code>, <code>version</code></td><td>Identyfikacja pakietu. Wymagane przy publikacji, w aplikacji mają małe znaczenie.</td></tr>
+            <tr><td><code>private</code></td><td><code>true</code> = npm odmówi <code>npm publish</code>. Standard dla aplikacji.</td></tr>
+            <tr><td><code>type</code></td><td><code>"module"</code> – składnia <code>import</code>/<code>export</code> zamiast starszego <code>require()</code> (CommonJS).</td></tr>
+            <tr><td><code>scripts</code></td><td>Nazwane komendy projektu – coś jak cele w Makefile albo taski w Gradle. Więcej w <a href="#skrypty">sekcji 7</a>.</td></tr>
+            <tr><td><code>dependencies</code></td><td>Biblioteki, z których korzysta kod aplikacji (React, router).</td></tr>
+            <tr><td><code>devDependencies</code></td><td>Narzędzia potrzebne tylko przy pracy i budowaniu (TypeScript, Vite, testy, lint, typy <code>@types/*</code>).</td></tr>
+            <tr><td><code>engines</code></td><td>Informacja, jakiej wersji Node wymaga projekt. Domyślnie npm tylko ostrzega.</td></tr>
+          </tbody>
+        </table>
+
+        <div class="note">
+          <strong>dependencies vs devDependencies w aplikacji frontendowej:</strong> bundler (Vite) i tak wybiera z
+          <code>node_modules</code> tylko to, co jest importowane w kodzie, więc podział nie wpływa na wynikowy build.
+          To konwencja, która mówi „co trafia do przeglądarki, a co jest narzędziem”. Ma realne znaczenie w paczkach
+          publikowanych do npm i w aplikacjach Node na serwerze (<code>npm ci --omit=dev</code>).
+        </div>
+      </section>
+
+      <!-- 4 -->
+      <section id="wersje">
+        <h2>4. Wersje i semver</h2>
+        <p>
+          Pakiety npm używają <strong>semantic versioning</strong>: <code>MAJOR.MINOR.PATCH</code>, np.
+          <code>19.3.1</code>.
+        </p>
+        <ul>
+          <li><strong>MAJOR</strong> – zmiany łamiące API (React 18 → 19),</li>
+          <li><strong>MINOR</strong> – nowe funkcje, kompatybilne wstecz,</li>
+          <li><strong>PATCH</strong> – poprawki błędów.</li>
+        </ul>
+        <p>W <code>package.json</code> wpisujemy <strong>zakres</strong>, a nie jedną wersję:</p>
+        <table>
+          <thead>
+            <tr><th>Zapis</th><th>Znaczenie</th><th>Przykład z projektu</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>^19.3.1</code></td><td>ten sam MAJOR: <code>&gt;=19.3.1 &lt;20.0.0</code>. Domyślne przy <code>npm install</code>.</td><td><code>react</code></td></tr>
+            <tr><td><code>~5.9</code></td><td>ten sam MINOR: <code>&gt;=5.9.0 &lt;5.10.0</code>, tylko poprawki.</td><td><code>typescript</code> – zmienia zachowanie także w wersjach minor, więc trzymamy go krócej</td></tr>
+            <tr><td><code>^0.4.20</code></td><td>dla wersji 0.x daszek jest ostrzejszy: <code>&gt;=0.4.20 &lt;0.5.0</code></td><td><code>eslint-plugin-react-refresh</code></td></tr>
+            <tr><td><code>19.3.1</code></td><td>dokładnie ta wersja</td><td>–</td></tr>
+            <tr><td><code>*</code> / <code>latest</code></td><td>cokolwiek najnowszego – w praktyce nie używać</td><td>–</td></tr>
+          </tbody>
+        </table>
+        <p>
+          Zakres mówi, co jest <em>dozwolone</em>. Która dokładnie wersja jest zainstalowana, zapisuje
+          <code>package-lock.json</code>.
+        </p>
+      </section>
+
+      <!-- 5 -->
+      <section id="lock">
+        <h2>5. <code>package-lock.json</code> – dokładne wersje</h2>
+        <p>
+          Plik generowany automatycznie przez npm. Zawiera <strong>dokładne</strong> wersje wszystkich pakietów –
+          także zależności zależności (drzewo potrafi mieć setki pozycji) – wraz z adresem i sumą kontrolną.
+          Dzięki niemu każdy w zespole i CI dostaje identyczny <code>node_modules</code>.
+        </p>
+        <ul>
+          <li><strong>Commitujemy go do repozytorium.</strong></li>
+          <li>Nie edytujemy ręcznie – zmienia się przez <code>npm install</code>, <code>npm uninstall</code>, <code>npm update</code>.</li>
+          <li>Przy konflikcie w merge zwykle wystarczy rozwiązać konflikt w <code>package.json</code> i uruchomić <code>npm install</code>, który przebuduje lockfile.</li>
+        </ul>
+
+        <h3><code>npm install</code> vs <code>npm ci</code></h3>
+        <table>
+          <thead>
+            <tr><th></th><th><code>npm install</code></th><th><code>npm ci</code></th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Dla kogo</td><td>development lokalnie</td><td>CI, build produkcyjny, „czysta” instalacja</td></tr>
+            <tr><td>Lockfile</td><td>korzysta z niego, ale może go zaktualizować</td><td>instaluje dokładnie to, co w lockfile; nigdy go nie zmienia</td></tr>
+            <tr><td>Gdy <code>package.json</code> i lock się nie zgadzają</td><td>dopasowuje lockfile</td><td>kończy się błędem</td></tr>
+            <tr><td><code>node_modules</code></td><td>uzupełnia istniejący</td><td>usuwa i instaluje od zera</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 6 -->
+      <section id="node-modules">
+        <h2>6. <code>node_modules</code></h2>
+        <p>
+          Folder z zainstalowanymi pakietami. Bywa duży (setki MB i dziesiątki tysięcy plików) – to normalne.
+        </p>
+        <ul>
+          <li><strong>Nie commitujemy</strong> – jest w <code>.gitignore</code>. Odtwarzamy go z <code>package.json</code> + lockfile.</li>
+          <li>Można go w każdej chwili usunąć i zainstalować od nowa – to pierwszy krok przy dziwnych błędach.</li>
+          <li><code>node_modules/.bin/</code> zawiera programy z pakietów (<code>vite</code>, <code>tsc</code>, <code>eslint</code>). Z nich korzystają skrypty i <code>npx</code>.</li>
+        </ul>
+        <pre><span class="comment"># instalacja od zera</span>
+rm -rf node_modules
+npm install</pre>
+      </section>
+
+      <!-- 7 -->
+      <section id="skrypty">
+        <h2>7. Skrypty (<code>scripts</code>)</h2>
+        <p>Skrypty to główny „interfejs” projektu – zamiast pamiętać komendy narzędzi, uruchamiamy nazwy:</p>
+        <pre>npm run dev           <span class="comment"># serwer deweloperski Vite (z hot reload)</span>
+npm run build         <span class="comment"># sprawdzenie typów + build produkcyjny do dist/</span>
+npm run preview       <span class="comment"># podgląd zbudowanej wersji</span>
+npm run lint          <span class="comment"># ESLint</span>
+npm test              <span class="comment"># testy (Vitest)</span>
+npm run check         <span class="comment"># wszystko naraz: typy, lint, formatowanie, testy</span></pre>
+
+        <h3>Jak to działa</h3>
+        <ul>
+          <li>
+            <code>npm run &lt;nazwa&gt;</code> wykonuje polecenie z <code>scripts</code> w shellu, z dodanym do
+            <code>PATH</code> folderem <code>node_modules/.bin</code>. Dlatego <code>"dev": "vite"</code> działa,
+            mimo że <code>vite</code> nie jest zainstalowany globalnie.
+          </li>
+          <li>
+            Kilka nazw ma skrót bez <code>run</code>: <code>npm test</code>, <code>npm start</code>,
+            <code>npm stop</code>, <code>npm restart</code>.
+          </li>
+          <li>
+            Argumenty dla narzędzia przekazujemy po <code>--</code>:
+            <code>npm run dev -- --port 3000</code>, <code>npm test -- src/App.test.tsx</code>.
+          </li>
+          <li>
+            Skrypty można łączyć: <code>&amp;&amp;</code> uruchamia kolejne tylko po sukcesie poprzedniego (patrz
+            <code>check</code>).
+          </li>
+          <li><code>npm run</code> bez nazwy wypisuje listę dostępnych skryptów.</li>
+        </ul>
+        <div class="note">
+          Pierwsza rzecz po otwarciu nieznanego projektu JS: zajrzeć do <code>scripts</code> w
+          <code>package.json</code> i do README. To mówi, jak projekt się uruchamia, buduje i testuje.
+        </div>
+      </section>
+
+      <!-- 8 -->
+      <section id="komendy">
+        <h2>8. Najważniejsze komendy</h2>
+        <table>
+          <thead>
+            <tr><th>Komenda</th><th>Co robi</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>npm init -y</code></td><td>Tworzy nowy <code>package.json</code> z domyślnymi wartościami.</td></tr>
+            <tr><td><code>npm create vite@latest</code></td><td>Tworzy nowy projekt z szablonu (tak powstał projekt startowy).</td></tr>
+            <tr><td><code>npm install</code> / <code>npm i</code></td><td>Instaluje wszystkie zależności z <code>package.json</code>.</td></tr>
+            <tr><td><code>npm install &lt;pakiet&gt;</code></td><td>Dodaje pakiet do <code>dependencies</code> i instaluje go.</td></tr>
+            <tr><td><code>npm install -D &lt;pakiet&gt;</code></td><td>Dodaje pakiet do <code>devDependencies</code>.</td></tr>
+            <tr><td><code>npm install &lt;pakiet&gt;@&lt;wersja&gt;</code></td><td>Konkretna wersja, np. <code>npm i zod@3</code>.</td></tr>
+            <tr><td><code>npm uninstall &lt;pakiet&gt;</code></td><td>Usuwa pakiet z projektu i z <code>package.json</code>.</td></tr>
+            <tr><td><code>npm ci</code></td><td>Czysta instalacja dokładnie z lockfile (CI).</td></tr>
+            <tr><td><code>npm run &lt;skrypt&gt;</code></td><td>Uruchamia skrypt z <code>package.json</code>.</td></tr>
+            <tr><td><code>npx &lt;program&gt;</code></td><td>Uruchamia program z pakietu bez dodawania go do projektu, np. <code>npx -y @redocly/cli@1 lint api/openapi.yaml</code> (skrypt <code>api:lint</code>).</td></tr>
+            <tr><td><code>npm outdated</code></td><td>Pokazuje pakiety, dla których są nowsze wersje.</td></tr>
+            <tr><td><code>npm update</code></td><td>Aktualizuje pakiety w ramach zakresów z <code>package.json</code> (nie przeskakuje MAJOR).</td></tr>
+            <tr><td><code>npm ls &lt;pakiet&gt;</code></td><td>Pokazuje, która wersja pakietu jest zainstalowana i kto go wymaga.</td></tr>
+            <tr><td><code>npm audit</code></td><td>Sprawdza znane podatności w zależnościach.</td></tr>
+            <tr><td><code>npm view &lt;pakiet&gt; versions</code></td><td>Lista dostępnych wersji pakietu w rejestrze.</td></tr>
+          </tbody>
+        </table>
+        <div class="warn">
+          <code>npm install -g</code> (globalnie) używamy tylko dla narzędzi niezwiązanych z projektem. Narzędzia
+          projektu (TypeScript, ESLint, Vite) instalujemy lokalnie w <code>devDependencies</code> – wtedy każdy ma
+          tę samą wersję.
+        </div>
+      </section>
+
+      <!-- 9 -->
+      <section id="workflow">
+        <h2>9. Praca na co dzień</h2>
+
+        <h3>Pierwsze uruchomienie projektu</h3>
+        <pre>cd sessions/session-01/starter
+node -v           <span class="comment"># sprawdź, czy wersja pasuje do "engines" (&gt;=22.12)</span>
+npm install       <span class="comment"># instaluje zależności, tworzy node_modules</span>
+npm run dev       <span class="comment"># startuje Vite, adres pojawi się w terminalu (zwykle http://localhost:5173)</span></pre>
+
+        <h3>Po <code>git pull</code></h3>
+        <p>
+          Jeśli ktoś zmienił <code>package.json</code> lub <code>package-lock.json</code>, uruchom ponownie
+          <code>npm install</code>. Błędy w stylu „Cannot find module …” po pullu prawie zawsze oznaczają brak tego
+          kroku.
+        </p>
+
+        <h3>Dodanie biblioteki</h3>
+        <pre>npm install date-fns          <span class="comment"># biblioteka używana w kodzie aplikacji</span>
+npm install -D @types/lodash  <span class="comment"># narzędzie / typy tylko do developmentu</span></pre>
+        <p>
+          Commitujemy oba pliki: <code>package.json</code> i <code>package-lock.json</code>. Przed dodaniem pakietu
+          warto sprawdzić na <code>npmjs.com</code>: liczbę pobrań, datę ostatniego wydania i czy ma wbudowane typy
+          TypeScript.
+        </p>
+
+        <h3>Aktualizacja zależności</h3>
+        <pre>npm outdated                  <span class="comment"># co jest do aktualizacji</span>
+npm update                    <span class="comment"># podbicie w ramach zakresów</span>
+npm install react@latest      <span class="comment"># świadome przejście na nową wersję (także MAJOR)</span>
+npm run check                 <span class="comment"># sprawdzenie, czy nic się nie zepsuło</span></pre>
+      </section>
+
+      <!-- 10 -->
+      <section id="problemy">
+        <h2>10. Typowe problemy</h2>
+        <table>
+          <thead>
+            <tr><th>Objaw</th><th>Rozwiązanie</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Cannot find module 'xyz'</code></td><td>Brak <code>npm install</code> po pullu albo pakiet nie jest dodany do <code>package.json</code>.</td></tr>
+            <tr><td><code>command not found: vite</code></td><td>Uruchamiasz narzędzie bezpośrednio – użyj <code>npm run dev</code> albo <code>npx vite</code>. Ewentualnie brak <code>npm install</code>.</td></tr>
+            <tr><td><code>EBADENGINE</code> / dziwne błędy składni w narzędziach</td><td>Za stara wersja Node. Sprawdź <code>node -v</code> i pole <code>engines</code>.</td></tr>
+            <tr><td><code>ERESOLVE unable to resolve dependency tree</code></td><td>Konflikt wersji między pakietami (zwykle <em>peer dependencies</em>). Przeczytaj, który pakiet czego wymaga; <code>--legacy-peer-deps</code> to obejście, nie rozwiązanie.</td></tr>
+            <tr><td><code>npm ci</code> kończy się błędem w CI</td><td>Lockfile nie zgadza się z <code>package.json</code> – uruchom lokalnie <code>npm install</code> i zacommituj lockfile.</td></tr>
+            <tr><td>Port zajęty przy <code>npm run dev</code></td><td>Działa już inna instancja – zamknij ją albo <code>npm run dev -- --port 3001</code>.</td></tr>
+            <tr><td>„U mnie działa, u kolegi nie”</td><td><code>rm -rf node_modules &amp;&amp; npm install</code>, porównaj <code>node -v</code>, sprawdź, czy lockfile jest w repo.</td></tr>
+          </tbody>
+        </table>
+        <div class="note">
+          Alternatywy dla npm: <strong>pnpm</strong> (szybszy, oszczędza miejsce), <strong>Yarn</strong>,
+          <strong>Bun</strong>. Działają na tym samym <code>package.json</code>, ale mają własne lockfile. W jednym
+          projekcie używamy jednego menedżera – w tym kursie npm.
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
